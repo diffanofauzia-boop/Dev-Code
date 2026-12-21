@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev&gt;Code</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10131c;color:#edf1ff;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:17px;background:#191e2b;
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #30394d
+}
+.logo{font-size:22px;font-weight:bold;color:#76a9ff}
+button{
+ border:0;border-radius:9px;padding:11px 15px;
+ background:#29344b;color:white;font-weight:bold
+}
+.run{background:#287d58}
+main{padding:14px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button.active{background:#4269b5}
+textarea{
+ width:100%;height:310px;resize:vertical;
+ background:#171d2a;color:#dce7ff;
+ border:1px solid #34415b;border-radius:10px;
+ padding:14px;font:14px monospace;
+ line-height:1.6;outline:none
+}
+.actions{display:flex;gap:9px;margin:12px 0}
+.actions button{flex:1}
+#previewBox{
+ display:none;margin-top:15px;
+ background:white;color:#111;border-radius:10px;
+ overflow:hidden
+}
+.previewHead{
+ background:#e9edf5;padding:12px;
+ display:flex;justify-content:space-between;
+ align-items:center
+}
+iframe{width:100%;height:350px;border:0;background:white}
+#suggestions{
+ display:none;background:#222c40;
+ padding:8px;border-radius:8px;margin-top:7px
+}
+#suggestions button{margin:3px;background:#354969}
+#guide{display:none;background:#1b2435;padding:14px;border-radius:10px}
+footer{text-align:center;color:#77839a;padding:20px;font-size:12px}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="logo">Dev&gt;Code</div>
+ <button onclick="guide()">Panduan</button>
+</header>
+
+<main>
+ <h3>Editor Kode</h3>
+
+ <div class="tabs">
+  <button class="active" onclick="changeTab('html',this)">HTML</button>
+  <button onclick="changeTab('css',this)">CSS</button>
+  <button onclick="changeTab('js',this)">JS</button>
+ </div>
+
+ <textarea id="editor" spellcheck="false"><h1>Halo Dunia!</h1>
+<p>Selamat datang di Dev>Code.</p>
+<button onclick="alert('Berhasil!')">Klik Aku</button></textarea>
+
+ <div id="suggestions"></div>
+
+ <div class="actions">
+  <button class="run" onclick="runCode()">▶ RUN</button>
+  <button onclick="showResult()">Lihat Hasil</button>
+ </div>
+
+ <div id="previewBox">
+  <div class="previewHead">
+   <b>Hasil Preview</b>
+   <button onclick="closePreview()">Tutup ✕</button>
+  </div>
+  <iframe id="result" sandbox="allow-scripts"></iframe>
+ </div>
+
+ <div id="guide">
+  <b>Panduan Dev&gt;Code</b>
+  <p>1. HTML untuk membuat struktur halaman.</p>
+  <p>2. CSS untuk mengatur tampilan.</p>
+  <p>3. JS untuk menambahkan interaksi.</p>
+  <p>4. Tekan RUN atau Lihat Hasil untuk melihat hasilnya.</p>
+  <button onclick="guide()">Tutup</button>
+ </div>
+</main>
+
+<footer>Dev&gt;Code • Mobile Code Editor</footer>
+
+<script>
+let current="html";
+const editors={
+ html:document.getElementById("editor").value,
+ css:"body { font-family: Arial; text-align: center; padding: 20px; }\nh1 { color: royalblue; }",
+ js:"console.log('Halo dari Dev>Code!');"
+};
+
+function changeTab(tab,button){
+ editors[current]=editor.value;
+ current=tab;
+ editor.value=editors[tab];
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ suggestions.style.display="none";
+}
+
+function buildPage(){
+ editors[current]=editor.value;
+ let html=editors.html;
+ let css=editors.css;
+ let js=editors.js;
+
+ return `<!DOCTYPE html><html><head><meta charset="UTF-8">
+ <style>${css}</style></head><body>
+ ${html}
+ <script>${js}<\/script>
+ </body></html>`;
+}
+
+function runCode(){
+ result.srcdoc=buildPage();
+ previewBox.style.display="block";
+}
+
+function showResult(){
+ result.srcdoc=buildPage();
+ previewBox.style.display="block";
+}
+
+function closePreview(){
+ previewBox.style.display="none";
+}
+
+function guide(){
+ guideBox.style.display=guideBox.style.display==="block"?"none":"block";
+}
+
+const editor=document.getElementById("editor");
+const suggestions=document.getElementById("suggestions");
+const previewBox=document.getElementById("previewBox");
+const result=document.getElementById("result");
+const guideBox=document.getElementById("guide");
+
+const tags=["div","p","h1","h2","h3","span","button","input","img","a","ul","li","section","article","footer","header"];
+
+editor.addEventListener("input",()=>{
+ editors[current]=editor.value;
+ suggestions.innerHTML="";
+ if(current!=="html")return;
+ const match=editor.value.match(/<([a-z]*)$/i);
+ if(!match||!match[1]){suggestions.style.display="none";return;}
+ const found=tags.filter(t=>t.startsWith(match[1].toLowerCase()));
+ if(!found.length){suggestions.style.display="none";return;}
+ found.forEach(tag=>{
+  const b=document.createElement("button");
+  b.textContent="<"+tag+">";
+  b.onclick=()=>{
+   const pos=editor.selectionStart;
+   const start=editor.value.lastIndexOf("<",pos-1);
+   editor.setRangeText("<"+tag+">",start,pos,"end");
+   editors[current]=editor.value;
+   suggestions.style.display="none";
+   editor.focus();
+  };
+  suggestions.appendChild(b);
+ });
+ suggestions.style.display="block";
+});
+
+</script>
+</body>
+</html>
